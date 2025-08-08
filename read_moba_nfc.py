@@ -43,24 +43,29 @@ def main():
                         print("(Sent via emulated keyboard)")
                     else:
                         print("Card UID too short for conversion.")
+                    # Now wait for card removal as before
+                    while True:
+                        try:
+                            connection.transmit([0x00])
+                            time.sleep(0.2)
+                        except (NoCardException, CardConnectionException):
+                            print("Card removed. Waiting for next card...")
+                            break
+                elif sw1 == 0x63 and sw2 == 0x00:
+                    # No card present or unable to read, silent wait and retry
+                    time.sleep(0.5)
                 else:
-                    print("Failed to read UID. SW1={}, SW2={}".format(hex(sw1), hex(sw2)))
+                    print(f"Failed to read UID. SW1={hex(sw1)}, SW2={hex(sw2)}")
+                    time.sleep(0.5)
             except (NoCardException, CardConnectionException):
-                pass  # Ignore errors in transmitting to card
-            # Wait for card removal
-            while True:
-                try:
-                    connection.transmit([0x00])
-                    time.sleep(0.2)
-                except (NoCardException, CardConnectionException):
-                    print("Card removed. Waiting for next card...")
-                    break
+                time.sleep(0.5)  # Wait before retry on exception
         except (NoCardException, CardConnectionException):
             time.sleep(0.5)
+
 
 if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print("\nExiting gracefully. Bye!")
+        print("\nExiting. Bye!")
         sys.exit(0)
