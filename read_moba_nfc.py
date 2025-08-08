@@ -18,7 +18,7 @@ while True:
     rlist = readers()
     if len(rlist) == 0:
         print("No smart card readers found. Please connect a reader...", flush=True)
-        time.sleep(1)
+        time.sleep(5)
     else:
         break
 
