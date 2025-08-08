@@ -1,3 +1,4 @@
+import sys
 import time
 import pyautogui
 from smartcard.System import readers
@@ -12,10 +13,14 @@ def get_uid(data):
 
 GET_UID = [0xFF, 0xCA, 0x00, 0x00, 0x00]
 
-rlist = readers()
-if len(rlist) == 0:
-    print("No smart card readers found.")
-    exit()
+# Wait for NFC Reader
+while True:
+    rlist = readers()
+    if len(rlist) == 0:
+        print("No smart card readers found. Please connect a reader...", flush=True)
+        time.sleep(1)
+    else:
+        break
 
 reader = rlist[0]
 print(f"Using reader: {reader}")
@@ -51,4 +56,3 @@ while True:
                 break
     except (NoCardException, CardConnectionException):
         time.sleep(0.5)  # Wait a bit and retry
-
