@@ -13,46 +13,54 @@ def get_uid(data):
 
 GET_UID = [0xFF, 0xCA, 0x00, 0x00, 0x00]
 
-# Wait for NFC Reader
-while True:
-    rlist = readers()
-    if len(rlist) == 0:
-        print("No smart card readers found. Please connect a reader...", flush=True)
-        time.sleep(5)
-    else:
-        break
+def wait_for_reader():
+    while True:
+        rlist = readers()
+        if len(rlist) == 0:
+            print("No smart card readers found. Please connect a reader...", flush=True)
+            time.sleep(5)
+        else:
+            return rlist[0]
 
-reader = rlist[0]
-print(f"Using reader: {reader}")
+def main():
+    reader = wait_for_reader()
+    print(f"Using reader: {reader}")
 
-while True:
-    connection = reader.createConnection()
-    try:
-        connection.connect()
+    while True:
+        connection = reader.createConnection()
         try:
-            data, sw1, sw2 = connection.transmit(GET_UID)
-            if sw1 == 0x90 and sw2 == 0x00:
-                print("Card detected!")
-                print("Card UID (hex):", toHexString(data))
-                card_id = get_uid(data)
-                if card_id is not None:
-                    print("Card UID (LE first 4 bytes, decimal):", card_id)
-                    pyautogui.write(str(card_id))
-                    pyautogui.press('tab')
-                    print("(Sent via emulated keyboard)")
-                else:
-                    print("Card UID too short for conversion.")
-            else:
-                print("Failed to read UID. SW1={}, SW2={}".format(hex(sw1), hex(sw2)))
-        except (NoCardException, CardConnectionException):
-            pass  # Ignore errors in transmitting to card
-        # Wait for card removal
-        while True:
+            connection.connect()
             try:
-                connection.transmit([0x00])
-                time.sleep(0.2)
+                data, sw1, sw2 = connection.transmit(GET_UID)
+                if sw1 == 0x90 and sw2 == 0x00:
+                    print("Card detected!")
+                    print("Card UID (hex):", toHexString(data))
+                    card_id = get_uid(data)
+                    if card_id is not None:
+                        print("Card UID (LE first 4 bytes, decimal):", card_id)
+                        pyautogui.write(str(card_id))
+                        pyautogui.press('tab')
+                        print("(Sent via emulated keyboard)")
+                    else:
+                        print("Card UID too short for conversion.")
+                else:
+                    print("Failed to read UID. SW1={}, SW2={}".format(hex(sw1), hex(sw2)))
             except (NoCardException, CardConnectionException):
-                print("Card removed. Waiting for next card...")
-                break
-    except (NoCardException, CardConnectionException):
-        time.sleep(0.5)  # Wait a bit and retry
+                pass  # Ignore errors in transmitting to card
+            # Wait for card removal
+            while True:
+                try:
+                    connection.transmit([0x00])
+                    time.sleep(0.2)
+                except (NoCardException, CardConnectionException):
+                    print("Card removed. Waiting for next card...")
+                    break
+        except (NoCardException, CardConnectionException):
+            time.sleep(0.5)
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nExiting gracefully. Bye!")
+        sys.exit(0)
