@@ -26,7 +26,7 @@ The main use case is for automatic logon, timesheet, or identification systems t
 1. **Install Python** (if not yet installed): [Download Python](https://www.python.org/downloads/)
 2. **Install dependencies**:
     ```
-    pip install pyscard pyautogui
+    pip install -r requirements.txt
     ```
 3. **(Windows only)**:  
    If you get errors related to missing DLLs, install the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170).
