@@ -4,6 +4,7 @@ import pyautogui
 from smartcard.System import readers
 from smartcard.util import toHexString
 from smartcard.Exceptions import NoCardException, CardConnectionException
+from smartcard.pcsc.PCSCExceptions import EstablishContextException
 
 def get_uid(data):
     if len(data) >= 4:
@@ -15,12 +16,16 @@ GET_UID = [0xFF, 0xCA, 0x00, 0x00, 0x00]
 
 def wait_for_reader():
     while True:
-        rlist = readers()
-        if len(rlist) == 0:
+        try:
+            rlist = readers()
+            if len(rlist) == 0:
+                print("No smart card readers found. Please connect a reader...", flush=True)
+                time.sleep(5)
+            else:
+                return rlist[0]
+        except (EstablishContextException):
             print("No smart card readers found. Please connect a reader...", flush=True)
             time.sleep(5)
-        else:
-            return rlist[0]
 
 def main():
     reader = wait_for_reader()
